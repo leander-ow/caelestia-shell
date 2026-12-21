@@ -204,6 +204,7 @@ private:
 
     void loadState();
     void loadSchemes();
+    [[nodiscard]] static QString alternateWallpaper(const QString& current, lib::Mode mode);
     void setState(const QString& scheme, const QString& flavour, lib::Mode mode, bool commit, SmartSchemeOpts smart);
     QFuture<void> applyState(
         const QString& scheme, const QString& flavour, lib::Mode mode, bool committed, SmartSchemeOpts smart);

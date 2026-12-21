@@ -1,6 +1,8 @@
 #include "colours.hpp"
 
+#include <qfileinfo.h>
 #include <qloggingcategory.h>
+#include <qregularexpression.h>
 
 #include <caelestia/config/config.hpp>
 #include <caelestia/scheme/smart.hpp>
@@ -231,7 +233,43 @@ void Colours::setFlavour(const QString& flavour, bool commit) {
 }
 
 void Colours::setMode(Mode mode, bool commit) {
-    setState(m_state.name, m_state.flavour, static_cast<lib::Mode>(mode), commit, k_noSmart);
+    const auto libMode = static_cast<lib::Mode>(mode);
+    const auto altWallpaper = commit ? alternateWallpaper(Wallpapers::instance()->currentCommitted(), libMode) : QString();
+
+    if (altWallpaper.isEmpty()) {
+        setState(m_state.name, m_state.flavour, libMode, commit, k_noSmart);
+        return;
+    }
+
+    // Commit the new mode first, then switch to the matching wallpaper variant. Setting the wallpaper reads the
+    // saved scheme state, so dynamic schemes get regenerated from the new wallpaper with the new mode.
+    applyState(m_state.name, m_state.flavour, libMode, false, k_noSmart).then(this, [this, altWallpaper] {
+        m_committed = true;
+        emit committedChanged();
+
+        theme::Theme(m_state)
+            .apply()
+            .then(this, [altWallpaper] {
+                Wallpapers::instance()->setWallpaper(altWallpaper, true);
+            })
+            .onFailed(this, [](const std::exception& e) {
+                qCWarning(lcColours) << "Failed to apply theme:" << e.what();
+            });
+    });
+}
+
+QString Colours::alternateWallpaper(const QString& current, lib::Mode mode) {
+    // Wallpapers named `<name>-light.<ext>` / `<name>-dark.<ext>` are switched along with the colour mode
+    static const QRegularExpression re(u"^(.+)-(?:light|dark)(\\.[^./]+)$"_s, QRegularExpression::CaseInsensitiveOption);
+
+    const auto match = re.match(current);
+    if (!match.hasMatch())
+        return {};
+
+    const auto alt = match.captured(1) + (mode == lib::Mode::Light ? u"-light"_s : u"-dark"_s) + match.captured(2);
+    if (alt == current || !QFileInfo::exists(alt))
+        return {};
+    return alt;
 }
 
 QColor Colours::oklch(qreal l, qreal c, qreal h) {
