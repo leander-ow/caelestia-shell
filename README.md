@@ -525,6 +525,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "showWindows": true,
             "showWindowsOnSpecialWorkspaces": true,
             "maxWindowIcons": 5,
+            "appIcons": true,
             "activeTrail": false,
             "displayType": "shapes",
             "specialDisplayType": "icons",

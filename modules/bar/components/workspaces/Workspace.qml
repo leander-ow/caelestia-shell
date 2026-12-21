@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Widgets
 import M3Shapes
 import Caelestia.Components
 import Caelestia.Config
@@ -41,7 +42,10 @@ Item {
         const mon = Hypr.workspaceByAddress(ws)?.monitor;
         return !!(mon && mon !== monitor);
     }
+    readonly property bool onIndicator: focused && Config.bar.workspaces.activeIndicator
     readonly property color fgColour: {
+        if (onIndicator)
+            return Colours.palette.surfaceContainer;
         if (onOtherMonitor)
             return offMonitorColour;
         if (focused || isOccupied || Config.bar.workspaces.occupiedBg)
@@ -221,18 +225,48 @@ Item {
                     }
                 }
 
-                delegate: MaterialIcon {
+                delegate: Item {
                     id: win
 
                     required property var modelData
                     required property int index // Needed, LazyListView will fail to set it if it doesn't exist
 
-                    grade: 0
-                    horizontalAlignment: Text.AlignHCenter
-                    text: Icons.getAppCategoryIcon(modelData.lastIpcObject.class, "terminal")
-                    color: root.onOtherMonitor ? root.offMonitorColour : Colours.palette.onSurfaceVariant
-
+                    implicitHeight: winIcon.implicitHeight
                     opacity: LazyListView.adding || LazyListView.removing ? 0 : 1
+
+                    Loader {
+                        id: winIcon
+
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        sourceComponent: root.Config.bar.workspaces.appIcons ? appIconComponent : categoryIconComponent
+                    }
+
+                    Component {
+                        id: appIconComponent
+
+                        IconImage {
+                            asynchronous: true
+                            implicitSize: Tokens.sizes.bar.innerWidth / 2
+                            source: Icons.getAppIcon(win.modelData.lastIpcObject.class, "image-missing")
+                        }
+                    }
+
+                    Component {
+                        id: categoryIconComponent
+
+                        MaterialIcon {
+                            grade: 0
+                            horizontalAlignment: Text.AlignHCenter
+                            text: Icons.getAppCategoryIcon(win.modelData.lastIpcObject.class, "terminal")
+                            color: {
+                                if (root.onOtherMonitor)
+                                    return root.offMonitorColour;
+                                if (root.onIndicator)
+                                    return Colours.palette.surfaceContainer;
+                                return Colours.palette.onSurfaceVariant;
+                            }
+                        }
+                    }
 
                     Behavior on opacity {
                         Anim {

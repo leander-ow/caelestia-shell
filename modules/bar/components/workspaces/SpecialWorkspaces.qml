@@ -145,6 +145,19 @@ Item {
         }
     }
 
+    Loader {
+        asynchronous: true
+        anchors.left: view.left
+        anchors.right: view.right
+        active: Config.bar.workspaces.activeIndicator
+
+        sourceComponent: ActiveIndicator {
+            activeWs: root.activeWs
+            mask: view
+            color: Colours.palette.tertiary
+        }
+    }
+
     LazyListView {
         id: view
 
@@ -180,20 +193,6 @@ Item {
 
                 type: Anim.FastEffects
             }
-        }
-    }
-
-    Loader {
-        asynchronous: true
-        anchors.left: view.left
-        anchors.right: view.right
-        active: Config.bar.workspaces.activeIndicator
-
-        sourceComponent: ActiveIndicator {
-            activeWs: root.activeWs
-            mask: view
-            color: Colours.palette.tertiary
-            contentColour: Colours.palette.onTertiary
         }
     }
 

@@ -109,6 +109,21 @@ ClipRect {
             }
         }
 
+        Loader {
+            asynchronous: true
+            anchors.left: workspaces.left
+            anchors.right: workspaces.right
+            active: Config.bar.workspaces.activeIndicator
+
+            sourceComponent: ActiveIndicator {
+                activeWs: {
+                    CUtils.dependency(workspaces.itemsDirty);
+                    return workspaces.itemAtIndex(root.activeWsIdx) as Workspace;
+                }
+                mask: workspaces
+            }
+        }
+
         LazyListView {
             id: workspaces
 
@@ -156,21 +171,6 @@ ClipRect {
                 Anim {
                     type: Anim.DefaultEffects
                 }
-            }
-        }
-
-        Loader {
-            asynchronous: true
-            anchors.left: workspaces.left
-            anchors.right: workspaces.right
-            active: Config.bar.workspaces.activeIndicator
-
-            sourceComponent: ActiveIndicator {
-                activeWs: {
-                    CUtils.dependency(workspaces.itemsDirty);
-                    return workspaces.itemAtIndex(root.activeWsIdx) as Workspace;
-                }
-                mask: workspaces
             }
         }
 

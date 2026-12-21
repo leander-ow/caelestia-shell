@@ -69,6 +69,13 @@ PageBase {
         }
 
         ToggleRow {
+            text: Tr.trCtx("App icons", "bar workspaces")
+            subtext: Tr.tr("Show application icons instead of category icons for windows")
+            checked: Config.bar.workspaces.appIcons
+            onToggled: GlobalConfig.bar.workspaces.appIcons = checked
+        }
+
+        ToggleRow {
             text: Tr.trCtx("Windows on special workspaces", "bar workspaces")
             checked: Config.bar.workspaces.showWindowsOnSpecialWorkspaces
             onToggled: GlobalConfig.bar.workspaces.showWindowsOnSpecialWorkspaces = checked
