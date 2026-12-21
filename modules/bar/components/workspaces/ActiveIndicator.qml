@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Caelestia.Components
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
-import qs.services
 
 StyledRect {
     id: root
@@ -41,7 +41,7 @@ StyledRect {
     y: start + mask.y
     implicitHeight: end - start
     radius: Tokens.rounding.full
-    color: Colours.palette.m3primary
+    color: Colours.palette.primary
 
     Anim on start {
         id: startAnim
